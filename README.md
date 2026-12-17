@@ -1,0 +1,116 @@
+# Algoritmo Verde — Inteligência Artificial a Serviço do Meio Ambiente
+
+Protótipo navegável · versão 0.4 · 17 melhorias
+
+## Como abrir no VS Code
+
+1. Descompacte a pasta e abra-a no VS Code (`Arquivo > Abrir pasta`).
+2. Instale a extensão **Live Server** (Ritwick Dey).
+3. Clique com o botão direito em `index.html` → **Open with Live Server**.
+   (Use sempre o Live Server: abrindo o arquivo direto, o navegador bloqueia o mapa e a logo nos PDFs.)
+
+Fora do Claude o sistema abre em **modo demonstração**: tudo funciona, mas os dados ficam só na memória e somem ao recarregar a página. Para salvar de verdade é preciso ligar um banco de dados (veja "Próximos passos").
+
+## Estrutura do arquivo `index.html`
+
+Tudo está num único arquivo (HTML, CSS e JavaScript), mais as imagens da marca:
+`logo.png` (logo completa, fundo transparente), `logo-icone.png` (cérebro + folha) e `favicon.png`.
+
+### Paleta da logo (variáveis no `:root`)
+| Cor | Hex | Uso |
+|---|---|---|
+| Azul-marinho | `#01274D` | menu lateral, títulos, botões de edição |
+| Verde claro | `#6AC701` | início do degradê dos botões principais |
+| Verde escuro | `#027716` | fim do degradê, item ativo do menu |
+| Ciano | `#0FDDF0` | foco, destaques do Órgão Público |
+| Teal | `#028486` | bordas ao passar o mouse, céu da ilustração |
+
+### Botões
+- **Verde (principal)**: cadastrar, salvar, registrar, acessar
+- **Azul-marinho**: editar, anexar arquivo
+- **Contorno**: navegação e ações secundárias (voltar, ver todos, cancelar)
+- **Vermelho**: excluir
+
+| Trecho | O que contém |
+|---|---|
+| `<svg><defs>` no topo | Logotipo e ícones (símbolos SVG reutilizados) |
+| `<template id="paisagem">` | Ilustração de floresta/rio usada no login e no Início |
+| `#login` | Tela de entrada |
+| `.app` / `.side` / `.top` | Estrutura: menu lateral, barra superior, área principal |
+| `const ENT = {...}` | **Definição de todos os cadastros e campos.** Para adicionar ou alterar campos, edite aqui — os formulários e as telas de detalhe são gerados automaticamente |
+| `const COLS = {...}` | Colunas, filtros e busca das listagens |
+| `stLic`, `stCond`, `stCon`, `stPg` | Regras de situação (vigente, vencida, etc.) e prazos de alerta |
+| `alertas()` / `eventos()` | Notificações e calendário |
+| `viewInicio`, `viewPainel`, `viewLista`, `viewDetalhe`, `viewDocs`, `viewAmb` | Telas |
+| `portais()` | Cards animados dos três ambientes |
+| `salvar`, `apagar`, `novoId`, `registrar` | **Camada de armazenamento** — o único lugar que fala com o banco |
+| Bloco "inicialização" no final | Login, carregamento dos dados e assinaturas em tempo real |
+
+### Regras de prazo atuais
+- Licença: avisos com **30 e 15 dias** do vencimento, e lembrete de renovação com **120 dias** (LC 140/2011, art. 14 §4º).
+- Condicionante: avisos com **30 e 15 dias**; vira "Atrasada" após o prazo.
+- Projeto: alerta **15 dias** antes da entrega e quando atrasado.
+- Pagamentos: alerta no dia do vencimento e quando atrasado.
+- Envio por e-mail (30 e 15 dias): **pendente** — será configurado por último, via SSH.
+- Contrato: alerta com **60 dias** do término.
+- PGRS: alerta com **60 dias** da próxima revisão.
+- Documento com validade: alerta com **30 dias**.
+
+## Estrutura do menu (planilha DINHO_SITE)
+
+- **Licenciamento Ambiental**
+  - Dashboard Gestão → Acompanhamento de licenças · Pagamentos de clientes e fornecedores
+  - Cadastro do técnico e projeto (abas Técnicos / Projetos)
+  - Gestão → Clientes · Empreendimentos · Contratos · Documentos
+  - Projetos → PGRS (módulo próprio) + 21 tipos com formulário comum (lista `TIPOS_PROJ`)
+- **Órgão Público** → Dashboard Gestão · Cadastro do técnico · Gestão (processos e demandas) · Análise de projetos · Pareceres
+- **Empresa Privada** → reservado
+
+O menu é gerado a partir da constante `MENU`; para incluir um item basta acrescentá-lo lá.
+
+## Funcionalidades da versão 0.4
+
+| Recurso | Onde fica no código |
+|---|---|
+| Busca global (atalho `/`) | `buscaGlobal`, `renderBusca` |
+| Exportar listas para Excel e PDF | `exportar` (SheetJS e jsPDF carregados do cdnjs só quando usados) |
+| Ficha da licença em PDF | `fichaLicenca` |
+| Renovar licença com um clique | `renovar` + trecho `ctx.renovar` em `enviarForm` |
+| Parcelas automáticas do contrato | `gerarParcelas`, entidade virtual `parcelas` |
+| Checklist de documentos por tipo de projeto | `CHECK_BASE`, `CHECK_TIPO` (edite as listas aqui) |
+| Perfis de acesso (Administrador, Equipe, Técnico, Consulta) | `PAPEIS`, `papel`, `visivel`, tela `viewConfig` |
+| Histórico de alterações | campo `hist` gravado em `salvar` |
+| Mapa dos empreendimentos | `viewMapa` + `brasil.json` (contorno dos estados, IBGE via click_that_hood) |
+| Painel financeiro (recebido × previsto, inadimplência) | `graficoFin` |
+| Preferências e prévia dos avisos por e-mail | campos `avisos/emailAvisos/tiposAviso`, `envios`, `previaAviso` |
+| Filtros por período e técnico, ordenar colunas | `FILTRO_DATA`, `FILTRO_TEC`, `SORT` em `viewLista` |
+| Ações em lote | `LOTE`, `barraLote`, `executarLote` |
+| Atalhos e assistente de primeiro cadastro | `atalhos`, `ctx.wiz` |
+| Parecer em PDF com numeração automática | `pdfParecer`, `proxParecer` |
+| Prazo legal por tipo de análise | `prazoLegal`, `calcPrazoAnalise` (valores em Configurações) |
+
+**Atenção sobre perfis:** o perfil controla o que cada pessoa vê nas telas. Na hospedagem atual, a gravação de
+Configurações e perfis é restrita por regra do banco a administradores; o restante dos dados segue o
+compartilhamento da página. No servidor próprio, as mesmas regras devem ser aplicadas no back-end.
+
+**Regras de aviso por e-mail (prévia):** licenças e condicionantes 30 e 15 dias antes; projetos 15 dias antes da
+entrega; pagamentos a receber 3 dias antes do vencimento.
+
+## Organização dos dados
+
+Cada ambiente tem seu próprio espaço, sem mistura:
+
+- `amb/lic/<cadastro>` — Licenciamento Ambiental (clientes, empreendimentos, tecnicos, projetos, licencas, condicionantes, pgrs, residuos, movimentacoes, contratos, documentos, financeiro, atividades)
+- `amb/org/<cadastro>` — Órgão Público (tecnicos, gestao, analises, pareceres, atividades)
+- `cfg/geral` — configurações (dados do órgão, prazos legais) · `cfg_perfis/<usuário>` — perfis de acesso
+- `amb/emp/...` — Empresa Privada (reservado)
+
+Anexos são guardados como `{ id, nome, tipo, tam }` dentro do registro.
+
+## Próximos passos sugeridos
+
+1. **Banco de dados e login próprios.** Hoje o protótipo usa o banco, os arquivos e o login da hospedagem no Claude (`window.claude.use("db" | "assets" | "user")`). Para hospedar por conta própria, troque apenas as funções `salvar`, `apagar`, `novoId`, `registrar`, o upload em `enviarArquivos` e o bloco de inicialização por um serviço como **Supabase** (PostgreSQL + autenticação + armazenamento de arquivos) ou **Firebase**.
+2. **Separar em arquivos/projeto** (ex.: Vite + React ou Next.js) quando o sistema crescer.
+3. **Módulos de Órgão Público e Empresa Privada** — aguardando especificação.
+4. **Perfis de acesso** (administrador, técnico, cliente) e permissões por ambiente.
+5. **Relatórios em PDF/Excel** e envio de alertas por e-mail/WhatsApp.
