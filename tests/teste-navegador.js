@@ -39,7 +39,7 @@ function confere(nome, ok, detalhe = '') {
   if (ok) console.log('  ✓ ' + nome);
   else { falhas++; console.log('  ✗ ' + nome + (detalhe ? ' — ' + detalhe : '')); }
 }
-async function aguardaArquivo(dir, filtro, ms = 8000) {
+async function aguardaArquivo(dir, filtro, ms = 20000) {
   const fim = Date.now() + ms;
   while (Date.now() < fim) {
     const a = fs.readdirSync(dir).filter(f => filtro.test(f) && !f.endsWith('.crdownload'));
@@ -66,6 +66,9 @@ async function aguardaArquivo(dir, filtro, ms = 8000) {
   const cdp = await p.createCDPSession();
   await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dl });
   const linhas = () => p.$$eval('main tbody tr', t => t.length);
+  // espera uma condição na página em vez de um tempo fixo (computadores lentos, como os do GitHub, também passam)
+  const ate = (fn, ms = 20000, ...args) => p.waitForFunction(fn, { timeout: ms, polling: 100 }, ...args);
+  const modalFechado = () => ate(() => document.querySelector('#modal').hidden);
   const vai = async rota => { await coletaCsp(); await p.goto(URL + '#' + rota, { waitUntil: 'networkidle0' }); await espera(300); };
 
   try {
@@ -76,22 +79,22 @@ async function aguardaArquivo(dir, filtro, ms = 8000) {
     await p.reload({ waitUntil: 'networkidle0' });
     confere('tela de login aparece', await p.$eval('#login', e => !e.hidden));
     confere('login tem links de termos e privacidade', await p.$$eval('#login .legal a', a => a.length === 2));
-    await p.click('#btnEntrar'); await espera(300);
+    await p.click('#btnEntrar'); await ate(() => !document.querySelector('#app').hidden);
     confere('entra na plataforma', await p.$eval('#app', e => !e.hidden));
     confere('fontes locais carregadas', await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('600 16px Sora') && document.fonts.check('16px Inter'); }));
 
-    await p.click('#seed'); await espera(1500);
+    await p.click('#seed'); await ate(() => /Dados de exemplo carregados/.test(document.body.innerText), 40000);
     await vai('lic-licencas');
     const n1 = await linhas();
     confere('dados de exemplo carregados', n1 > 0, `${n1} licenças`);
-    await p.reload({ waitUntil: 'networkidle0' }); await espera(400);
+    await p.reload({ waitUntil: 'networkidle0' }); await ate(() => document.querySelectorAll('main tbody tr').length > 0).catch(() => {});
     confere('dados continuam após recarregar (modo demonstração)', (await linhas()) === n1);
 
     await p.click('[data-exp="xlsx"]');
     confere('exporta Excel', !!(await aguardaArquivo(dl, /\.xlsx$/)));
     await p.click('[data-exp="pdf"]');
     confere('exporta PDF da lista', !!(await aguardaArquivo(dl, /^Acompanhamento.*\.pdf$/)));
-    await p.click('main tbody tr[data-open]'); await espera(300);
+    await p.click('main tbody tr[data-open]'); await ate(() => !!document.querySelector('[data-ficha]'));
     await p.click('[data-ficha]');
     const ficha = await aguardaArquivo(dl, /^Ficha.*\.pdf$/);
     confere('gera ficha da licença em PDF', !!ficha);
@@ -99,11 +102,11 @@ async function aguardaArquivo(dir, filtro, ms = 8000) {
 
     await vai('lic-clientes');
     const novo = await p.$('[data-new="clientes"]');
-    await novo.focus(); await p.keyboard.press('Enter'); await espera(300);
+    await novo.focus(); await p.keyboard.press('Enter'); await ate(() => { const m = document.querySelector('#modal'); return !m.hidden && m.contains(document.activeElement); });
     let fora = 0;
     for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); if (!(await p.evaluate(() => document.querySelector('#modal').contains(document.activeElement)))) fora++; }
     confere('Tab não sai da janela de cadastro', fora === 0, `${fora} vezes fora`);
-    await p.keyboard.press('Escape'); await espera(200);
+    await p.keyboard.press('Escape'); await modalFechado();
     confere('Esc fecha e devolve o foco ao botão', await p.evaluate(() => document.activeElement?.dataset?.new === 'clientes'));
 
     console.log('Backup');
@@ -113,18 +116,18 @@ async function aguardaArquivo(dir, filtro, ms = 8000) {
     confere('baixa o backup', !!bkp);
     const dados = bkp ? JSON.parse(fs.readFileSync(bkp, 'utf8')) : {};
     confere('backup tem formato e licenças', dados.app === 'algoritmo-verde' && (dados.dados?.licencas || []).length === n1);
-    await p.click('#limpaDemo'); await espera(200); await p.click('#btnOk'); await espera(400);
+    await p.click('#limpaDemo'); await p.waitForSelector('#btnOk'); await p.click('#btnOk'); await modalFechado();
     await vai('lic-licencas');
     confere('apaga os dados da demonstração', (await linhas()) === 0 || !!(await p.$('main .empty')));
     await vai('config');
     const inp = await p.$('#bkpArq');
-    await inp.uploadFile(bkp); await espera(400);
-    await p.click('#bkpOk'); await espera(2500);
+    await inp.uploadFile(bkp); await p.waitForSelector('#bkpOk');
+    await p.click('#bkpOk'); await modalFechado();
     await vai('lic-licencas');
     confere('importa o backup de volta', (await linhas()) === n1);
     const lixo = path.join(dl, 'invalido.json'); fs.writeFileSync(lixo, '{"oi":1}');
     await vai('config');
-    await (await p.$('#bkpArq')).uploadFile(lixo); await espera(400);
+    await (await p.$('#bkpArq')).uploadFile(lixo); await ate(() => /não é um backup/.test(document.body.innerText)).catch(() => {});
     confere('recusa arquivo que não é backup', !(await p.$('#bkpOk')) && /não é um backup/.test(await p.evaluate(() => document.body.innerText)));
 
     console.log('Páginas legais e PWA');
