@@ -7,6 +7,6 @@
     "test": "node tests/teste-navegador.js"
   },
   "devDependencies": {
-    "puppeteer-core": "^24.0.0"
+    "puppeteer-core": "^26.1.0"
   }
 }
