@@ -476,7 +476,7 @@ function calendario(){
   <div class="list" style="margin-top:10px">${lista.length?lista.slice(0,8).map(e=>`<button class="li" type="button" data-open="${e.ir[0]}:${h(e.ir[1])}"><span class="mk ${e.tom}"></span><div>${h(e.t)}</div><time>${fd(e.d)}</time></button>`).join(''):`<p style="color:var(--mute);margin:6px 0">${dia?'Nenhum compromisso neste dia.':'Nenhum compromisso neste mês.'}</p>`}</div></div>`}
 
 function atividades(){const A=S.atividades;
-  const verbo={criou:'cadastrou',editou:'atualizou',excluiu:'excluiu',registrou:'registrou cumprimento em',exemplo:'carregou os dados de exemplo',limpou:'removeu os dados de exemplo'};
+  const verbo={criou:'cadastrou',editou:'atualizou',excluiu:'excluiu',registrou:'registrou cumprimento em',exemplo:'carregou os dados de exemplo',importou:'importou um backup com',limpou:'removeu os dados de exemplo'};
   return`<div class="card"><h2>Atividades recentes</h2>${A.length?`<div class="list">${A.slice(0,10).map(a=>`<div class="li" style="cursor:default"><span class="av" style="width:30px;height:30px;font-size:12px">${h(ini(S.nomes[a.quem]||'?'))}</span><div><b>${h(S.nomes[a.quem]||'Alguém')}</b> ${h(verbo[a.acao]||a.acao)} ${a.ent&&ENT[a.ent]?h(ENT[a.ent].sing.toLowerCase()):''}<small>${h(a.rotulo)}</small></div><time>${quando(a.quando)}</time></div>`).join('')}</div>`:'<p style="color:var(--mute)">Nenhuma atividade ainda.</p>'}</div>`}
 const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase();
 
@@ -1227,7 +1227,31 @@ function viewConfig(){if(!(S.isAdmin||S.demo))return`<div class="card empty"><b>
   <label class="fld" style="margin-top:10px"><span>Linhas do cabeçalho</span><textarea id="cfg_orgaoCabecalho" placeholder="Prefeitura Municipal de …&#10;Diretoria de Licenciamento Ambiental">${h(c.orgaoCabecalho||'')}</textarea></label></div>
   <div class="card"><h2>Prazos legais por tipo de análise (dias)</h2><label class="fld"><span>Prazo padrão</span><input id="cfg_prazoPadrao" type="number" min="1" value="${h(c.prazoPadrao||60)}"></label>
   <div class="prazos">${tipos.map(t=>`<label><span>${h(curto(t))}</span><input type="number" min="1" data-prazo="${h(t)}" value="${h((c.prazos||{})[t]||'')}" placeholder="${h(c.prazoPadrao||60)}" aria-label="Prazo para ${h(t)}"></label>`).join('')}</div></div></div>
-  <div style="margin-top:16px"><button class="btn pri big" type="button" id="cfgSalvar">${ic('check')}Salvar configurações</button></div>`}
+  <div style="margin-top:16px"><button class="btn pri big" type="button" id="cfgSalvar">${ic('check')}Salvar configurações</button></div>
+  ${cardBackup()}`}
+
+/* ---------- backup: exportar e importar todos os dados (JSON) ---------- */
+function cardBackup(){const n=ENTS.reduce((s,e)=>s+S.data[e].length,0);
+  return`<div class="card sec" id="backup"><h2>${ic('folder')}Backup dos dados</h2>
+  <p style="margin:0 0 12px;color:var(--mute)">Baixe uma cópia de todos os cadastros (${n} registros) num arquivo .json, ou importe uma cópia feita antes, inclusive de outro navegador ou da demonstração. Os anexos não vão no arquivo: só os nomes deles.</p>
+  <div class="up"><button class="btn azul" type="button" id="bkpExp">${ic('down')}Baixar backup</button>
+  ${S.canWrite?`<label class="btn"><input type="file" accept=".json,application/json" id="bkpArq">${ic('up')}Importar backup</label>`:''}</div></div>`}
+async function exportarBackup(){const dados={};for(const e of ENTS)dados[e]=S.data[e];
+  const o={app:'algoritmo-verde',formato:1,gerado:new Date().toISOString(),dados,cfg:S.cfg||{}};
+  await baixar(`Backup_Algoritmo_Verde_${iso(hoje())}.json`,new Blob([JSON.stringify(o,null,1)],{type:'application/json'}))}
+async function lerBackup(file){let o;try{o=JSON.parse(await file.text())}catch(e){toast('Este arquivo não é um backup válido.');return}
+  if(!o||o.app!=='algoritmo-verde'||o.formato!==1||typeof o.dados!=='object'){toast('Este arquivo não é um backup do Algoritmo Verde.');return}
+  const regs=[];for(const e of ENTS)for(const r of(Array.isArray(o.dados[e])?o.dados[e]:[]))if(r&&typeof r==='object'&&typeof r.id==='string'&&r.id)regs.push([e,r]);
+  if(!regs.length){toast('O backup não tem registros.');return}
+  const iguais=regs.filter(([e,r])=>by(e,r.id)).length;
+  modal(`<header><h2>Importar backup</h2></header><div class="body"><p style="margin:0 0 8px">O arquivo tem <b>${regs.length} registros</b>, gerado em ${h(fd(String(o.gerado||'').slice(0,10))||'data desconhecida')}.</p>
+  <p style="margin:0;color:var(--mute)">${iguais?`${iguais} deles já existem aqui e serão substituídos pela versão do arquivo. `:''}Os demais cadastros que você já tem não são alterados.</p></div>
+  <footer><button class="btn" type="button" data-fechar>${ic('x')}Cancelar</button><button class="btn pri" type="button" id="bkpOk">${ic('check')}Importar</button></footer>`,1);
+  $('#bkpOk').onclick=async()=>{const b=$('#bkpOk');b.disabled=true;let ok=0;
+    try{for(const[e,r]of regs){b.textContent=`Importando ${ok+1} de ${regs.length}…`;await salvar(e,r.id,semId(r));ok++}
+      if(o.cfg&&typeof o.cfg==='object'&&Object.keys(o.cfg).length&&!Object.keys(S.cfg||{}).length){if(S.db)await S.db.doc('cfg/geral').set(o.cfg);else{S.cfg=o.cfg;guardaDemo()}}
+      registrar('importou','',`${ok} registros`);fecharModal();toast(`Backup importado: ${ok} registros.`)}
+    catch(e){fecharModal();toast(`Importação interrompida depois de ${ok} registros. `+msgErro(e))}}}
 async function salvarCfg(){const o={orgaoNome:$('#cfg_orgaoNome').value.trim(),orgaoMunicipio:$('#cfg_orgaoMunicipio').value.trim(),orgaoCabecalho:$('#cfg_orgaoCabecalho').value.trim(),prazoPadrao:+$('#cfg_prazoPadrao').value||60,prazos:{}};
   document.querySelectorAll('[data-prazo]').forEach(i=>{if(+i.value>0)o.prazos[i.dataset.prazo]=+i.value});
   try{if(S.db)await S.db.doc('cfg/geral').set(o);else{S.cfg=o;agenda();guardaDemo()}toast('Configurações salvas.')}catch(e){toast(e&&e.code==='invalid_argument'?'Somente administradores podem alterar as configurações.':'Não foi possível salvar agora.')}}
@@ -1259,6 +1283,7 @@ document.addEventListener('click',e=>{
   if(t.id==='btnEntrar'){entrar();return}
   if(t.id==='wiz'||t.id==='wiz2'){abrirForm('clientes',null,{tipo:'Pessoa Jurídica'},{wiz:1});return}
   if(t.id==='cfgSalvar'){salvarCfg();return}
+  if(t.id==='bkpExp'){exportarBackup();return}
   if(d.exp){exportar(d.exp);return}
   if(d.ficha){fichaLicenca(d.ficha);return}
   if(d.parecerpdf){pdfParecer(d.parecerpdf);return}
@@ -1311,7 +1336,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='busca')renderBusca();
   if(t.id==='addUser')buscarUsuarios(t.value);
   if(t.id==='f_tipoProjeto')calcPrazoAnalise()});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.up&&t.files.length){enviarArquivos(t.dataset.up,[...t.files]);t.value=''}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='bkpArq'&&t.files.length){lerBackup(t.files[0]);t.value='';return}if(t.dataset.up&&t.files.length){enviarArquivos(t.dataset.up,[...t.files]);t.value=''}
   if(t.dataset.flt){const[k,c]=t.dataset.flt.split(/:(?=[^:]+$)/);(S.ui[k]=S.ui[k]||{q:'',f:'Todos'})[c]=t.value;render()}
   if(t.dataset.chk){const p=by('projetos',t.dataset.chk);if(p){const ch={...(p.check||{})};ch[t.value]=t.checked;salvar('projetos',p.id,{...semId(p),check:ch}).catch(erroEscrita)}}
   if(t.dataset.perfil)salvarPerfil(t.dataset.perfil,{papel:t.value});

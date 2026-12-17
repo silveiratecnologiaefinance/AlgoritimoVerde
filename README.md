@@ -1,6 +1,6 @@
 # Algoritmo Verde — Inteligência Artificial a Serviço do Meio Ambiente
 
-Protótipo navegável · versão 0.5
+Protótipo navegável · versão 0.6 · no ar em https://silveiratecnologiaefinance.github.io/AlgoritimoVerde/
 
 ## Como abrir no VS Code
 
@@ -24,6 +24,9 @@ preciso ligar um banco de dados (veja "Próximos passos").
 | `js/tabela-celular.js` | Transforma as tabelas em cartões no celular |
 | `vendor/` | Bibliotecas guardadas no projeto: SheetJS 0.20.3 (Excel), jsPDF 4.2.1 e AutoTable 5.0.9 (PDF) |
 | `manifest.webmanifest`, `sw.js`, `icones/` | App instalável (PWA) que abre sem internet |
+| `css/fontes.css`, `fontes/` | Fontes Inter e Sora servidas pelo próprio site (sem Google Fonts) |
+| `privacidade.html`, `termos.html` | Política de privacidade (LGPD) e Termos de uso — **rascunhos: preencher os campos `[PREENCHER]` e revisar com advogado** |
+| `tests/`, `package.json`, `.github/workflows/testes.yml` | Testes automáticos no navegador (rodam a cada envio ao GitHub) |
 | `logo.png`, `logo-icone.png`, `favicon.png` | Imagens da marca |
 | `brasil.json` | Contorno dos estados para o mapa |
 
@@ -84,6 +87,27 @@ descartarem a cópia offline antiga.
 - **Empresa Privada** → reservado
 
 O menu é gerado a partir da constante `MENU`; para incluir um item basta acrescentá-lo lá.
+
+## Testes automáticos
+
+```
+npm install
+npm test
+```
+
+Abre o site num Chrome sem janela e confere 27 itens: login, dados de exemplo, persistência da demonstração,
+Excel, PDFs, backup (exportar, apagar, importar e recusar arquivo inválido), teclado nas janelas, páginas legais,
+modo offline, celular sem rolagem lateral, nenhum erro de JavaScript e nenhum acesso a sites externos.
+No GitHub, os mesmos testes rodam a cada `git push` (aba **Actions**); se algo quebrar, aparece um ✗ vermelho no commit.
+
+## Novidades da versão 0.6
+
+- **Backup dos dados** em *Configurações*: baixa todos os cadastros num arquivo .json e importa de volta (inclusive de
+  outro navegador ou da demonstração — é assim que os dados de teste vão para o Supabase).
+- **Fontes no próprio site**: nenhuma visita envia dados ao Google (ponto de atenção da LGPD) e as fontes funcionam offline.
+- **Política de privacidade e Termos de uso** (rascunhos), com links no login e no menu.
+- **Testes automáticos** no repositório e no GitHub Actions.
+- Login legível no tema escuro; ícone nos títulos dos cards com tamanho correto.
 
 ## Novidades da versão 0.5
 

@@ -211,3 +211,24 @@ main:focus{outline:none}
   .head .acts{margin-inline-start:0}
   .card h2 .acts{margin-inline-start:auto}
 }
+
+/* ===== Páginas de texto: privacidade e termos (v0.6) ===== */
+.pagdoc{background:var(--bg)}
+.doc-topo{background:var(--navy);padding:14px clamp(16px,4vw,40px)}
+.doc-topo img{display:block;width:170px;height:auto;background:#fff;border-radius:10px;padding:6px 10px}
+.doc{max-width:780px;margin:0 auto;padding:32px clamp(16px,4vw,32px) 64px;line-height:1.65}
+.doc h1{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.doc h2{font-size:19px;margin:30px 0 8px}
+.doc ul{padding-inline-start:22px}.doc li{margin:4px 0}
+.doc-data{color:var(--mute);font-size:14px;margin-top:0}
+.doc mark{background:light-dark(#fff1a8,#5a4a00);color:inherit;padding:0 3px;border-radius:4px}
+.doc-tab{font-size:14.5px;margin:8px 0}.doc-tab td{border-bottom:1px solid var(--line)}
+.doc-rodape{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
+.legal{font-size:12.5px;color:var(--mute)}.legal a{color:inherit}
+.side .legal{padding:4px 10px 0;color:#7fa8d1}
+
+/* ===== Login sempre claro, também no tema escuro (v0.6) ===== */
+#login .who{background:#f2f6f9;border-color:#d9e3ec;color:#0b2038}
+#login .who small{color:#55677c!important}
+#login .legal{color:#55677c}
+.card h2>svg{width:20px;height:20px;flex:none;color:var(--leaf)}

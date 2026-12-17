@@ -21,8 +21,8 @@
 <link rel="canonical" href="https://silveiratecnologiaefinance.github.io/AlgoritimoVerde/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Algoritmo Verde: plataforma de gestão ambiental com login, painel de indicadores, calendário de prazos, notificações e atividades recentes. Controla clientes, empreendimentos, técnicos responsáveis, PGRS, licenças ambientais com condicionantes, contratos e documentos com anexos. Visual em azul-marinho e verde, com a logo de cérebro e folha e uma ilustração de floresta e rio. Semelhante a um ERP ou sistema de licenciamento ambiental.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fontes.css">
 <link rel="stylesheet" href="css/estilo.css">
 <script src="js/tabela-celular.js"></script>
 </head>
@@ -58,6 +58,7 @@
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -108,6 +109,7 @@
     <div class="who" id="loginWho">Identificando sua conta…</div>
     <button class="btn pri big" id="btnEntrar" type="button">Entrar na plataforma <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
     <p class="note" id="loginNota">O acesso usa sua conta Claude. Quem pode abrir a plataforma e quem pode editar os dados é definido no menu de compartilhamento desta página.</p>
+    <p class="legal">Ao entrar, você concorda com os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a>.</p>
   </div>
 </div>
 
@@ -118,7 +120,8 @@
     <a class="nav" href="#inicio" data-r="inicio"><svg aria-hidden="true"><use href="#i-home"/></svg>Início</a>
     <h4>Ambientes</h4>
     <div id="menu"></div>
-    <div class="foot">Algoritmo Verde · versão 0.5</div>
+    <div class="foot">Algoritmo Verde · versão 0.6</div>
+    <p class="legal"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></p>
   </aside>
   <div>
     <header class="top">

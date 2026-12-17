@@ -1,0 +1,26 @@
+# Roda os testes do navegador a cada envio para o GitHub e em cada pull request.
+# Se algo quebrar, o GitHub mostra um X vermelho no commit e manda e-mail.
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Testes de ponta a ponta
+        run: npm test
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
