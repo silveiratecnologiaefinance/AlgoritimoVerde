@@ -1,0 +1,15 @@
+{
+  "name": "Algoritmo Verde — Gestão ambiental",
+  "short_name": "Algoritmo Verde",
+  "description": "Licenças, prazos, PGRS, contratos e documentos ambientais sob controle.",
+  "lang": "pt-BR",
+  "start_url": "./#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f6f9",
+  "theme_color": "#01274d",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

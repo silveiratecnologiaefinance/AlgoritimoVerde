@@ -1,0 +1,14 @@
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependências e builds futuros
+node_modules/
+dist/
+
+# Segredos (Supabase etc.) — nunca enviar ao GitHub
+.env
+.env.*
+!.env.example

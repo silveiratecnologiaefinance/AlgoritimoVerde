@@ -1,20 +1,34 @@
 # Algoritmo Verde — Inteligência Artificial a Serviço do Meio Ambiente
 
-Protótipo navegável · versão 0.4 · 17 melhorias
+Protótipo navegável · versão 0.5
 
 ## Como abrir no VS Code
 
 1. Descompacte a pasta e abra-a no VS Code (`Arquivo > Abrir pasta`).
 2. Instale a extensão **Live Server** (Ritwick Dey).
 3. Clique com o botão direito em `index.html` → **Open with Live Server**.
-   (Use sempre o Live Server: abrindo o arquivo direto, o navegador bloqueia o mapa e a logo nos PDFs.)
+   (Use sempre o Live Server: abrindo o arquivo direto, o navegador bloqueia o mapa, a logo nos PDFs e o modo offline.)
 
-Fora do Claude o sistema abre em **modo demonstração**: tudo funciona, mas os dados ficam só na memória e somem ao recarregar a página. Para salvar de verdade é preciso ligar um banco de dados (veja "Próximos passos").
+Fora do Claude o sistema abre em **modo demonstração**: tudo funciona e os dados ficam guardados **só neste navegador**
+(localStorage, chave `av_demo_v1`). Outro computador ou outro navegador não vê os mesmos dados. O botão
+"Apagar dados da demonstração", no aviso amarelo, limpa tudo. Para salvar de verdade e compartilhar entre pessoas é
+preciso ligar um banco de dados (veja "Próximos passos").
 
-## Estrutura do arquivo `index.html`
+## Estrutura de arquivos
 
-Tudo está num único arquivo (HTML, CSS e JavaScript), mais as imagens da marca:
-`logo.png` (logo completa, fundo transparente), `logo-icone.png` (cérebro + folha) e `favicon.png`.
+| Arquivo | O que contém |
+|---|---|
+| `index.html` | Estrutura da página: ícones SVG, ilustração, login, menu, barra superior |
+| `css/estilo.css` | Todo o visual (cores, componentes, telas, ajustes para celular) |
+| `js/app.js` | Toda a lógica: cadastros, telas, regras de prazo, armazenamento, exportação |
+| `js/tabela-celular.js` | Transforma as tabelas em cartões no celular |
+| `vendor/` | Bibliotecas guardadas no projeto: SheetJS 0.20.3 (Excel), jsPDF 4.2.1 e AutoTable 5.0.9 (PDF) |
+| `manifest.webmanifest`, `sw.js`, `icones/` | App instalável (PWA) que abre sem internet |
+| `logo.png`, `logo-icone.png`, `favicon.png` | Imagens da marca |
+| `brasil.json` | Contorno dos estados para o mapa |
+
+**Ao publicar uma versão nova**, troque `VERSAO` no topo do `sw.js` (ex.: `av-v0.6`) para os navegadores
+descartarem a cópia offline antiga.
 
 ### Paleta da logo (variáveis no `:root`)
 | Cor | Hex | Uso |
@@ -31,19 +45,22 @@ Tudo está num único arquivo (HTML, CSS e JavaScript), mais as imagens da marca
 - **Contorno**: navegação e ações secundárias (voltar, ver todos, cancelar)
 - **Vermelho**: excluir
 
+### Onde fica cada parte
+
 | Trecho | O que contém |
 |---|---|
 | `<svg><defs>` no topo | Logotipo e ícones (símbolos SVG reutilizados) |
 | `<template id="paisagem">` | Ilustração de floresta/rio usada no login e no Início |
 | `#login` | Tela de entrada |
 | `.app` / `.side` / `.top` | Estrutura: menu lateral, barra superior, área principal |
-| `const ENT = {...}` | **Definição de todos os cadastros e campos.** Para adicionar ou alterar campos, edite aqui — os formulários e as telas de detalhe são gerados automaticamente |
+| `const ENT = {...}` (em `js/app.js`) | **Definição de todos os cadastros e campos.** Para adicionar ou alterar campos, edite aqui — os formulários e as telas de detalhe são gerados automaticamente |
 | `const COLS = {...}` | Colunas, filtros e busca das listagens |
 | `stLic`, `stCond`, `stCon`, `stPg` | Regras de situação (vigente, vencida, etc.) e prazos de alerta |
 | `alertas()` / `eventos()` | Notificações e calendário |
 | `viewInicio`, `viewPainel`, `viewLista`, `viewDetalhe`, `viewDocs`, `viewAmb` | Telas |
 | `portais()` | Cards animados dos três ambientes |
 | `salvar`, `apagar`, `novoId`, `registrar` | **Camada de armazenamento** — o único lugar que fala com o banco |
+| `guardaDemo`, `carregaDemo`, `iniciaDemo`, `limparDemo` | Modo demonstração guardado no navegador |
 | Bloco "inicialização" no final | Login, carregamento dos dados e assinaturas em tempo real |
 
 ### Regras de prazo atuais
@@ -68,12 +85,26 @@ Tudo está num único arquivo (HTML, CSS e JavaScript), mais as imagens da marca
 
 O menu é gerado a partir da constante `MENU`; para incluir um item basta acrescentá-lo lá.
 
+## Novidades da versão 0.5
+
+- **Arquivo único dividido** em `index.html`, `css/estilo.css` e `js/app.js`, que ficam mais fáceis de editar e revisar.
+- **Bibliotecas atualizadas e guardadas no projeto** (`vendor/`): SheetJS 0.18.5 → 0.20.3 e jsPDF 2.5.1 → 4.2.1,
+  versões que corrigem falhas de segurança conhecidas. Exportar não depende mais do cdnjs.
+- **PDFs cerca de 12× menores**: a logo é reduzida antes de entrar no arquivo (ficha da licença: 1,6 MB → 135 KB).
+- **Modo demonstração que guarda os dados** no navegador, com botão para apagar tudo.
+- **App instalável e offline (PWA)**: `manifest.webmanifest`, `sw.js` e ícones em `icones/`.
+- **SEO e compartilhamento**: descrição, cor do tema e metatags Open Graph (prévia do link no WhatsApp e nas redes sociais).
+- **Acessibilidade**: link "Pular para o conteúdo"; o foco do teclado fica preso dentro das janelas e volta ao botão
+  de origem ao fechar; avisos lidos por leitores de tela; ícones decorativos ocultos; o foco vai para o conteúdo ao trocar de tela.
+- **Celular**: a busca ganha uma linha própria na barra superior; o menu fecha com Esc ou ao tocar fora; os cabeçalhos dos
+  cards não vazam mais da tela; os rótulos longos dos cartões de tabela não encostam mais no valor.
+
 ## Funcionalidades da versão 0.4
 
 | Recurso | Onde fica no código |
 |---|---|
 | Busca global (atalho `/`) | `buscaGlobal`, `renderBusca` |
-| Exportar listas para Excel e PDF | `exportar` (SheetJS e jsPDF carregados do cdnjs só quando usados) |
+| Exportar listas para Excel e PDF | `exportar` (SheetJS e jsPDF carregados da pasta `vendor/` só quando usados) |
 | Ficha da licença em PDF | `fichaLicenca` |
 | Renovar licença com um clique | `renovar` + trecho `ctx.renovar` em `enviarForm` |
 | Parcelas automáticas do contrato | `gerarParcelas`, entidade virtual `parcelas` |
