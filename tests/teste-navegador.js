@@ -59,10 +59,14 @@ async function aguardaArquivo(dir, filtro, ms = 8000) {
   p.on('pageerror', e => erros.push(e.message));
   p.on('console', m => { if (m.type() === 'error') erros.push(m.text()); });
   p.on('request', r => { if (!r.url().startsWith(URL) && !r.url().startsWith('data:') && !r.url().startsWith('blob:')) externas.push(r.url()); });
+  // registra qualquer bloqueio da política de segurança (CSP)
+  await p.evaluateOnNewDocument(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI)); });
+  const bloqueios = [];
+  const coletaCsp = async () => { try { bloqueios.push(...await p.evaluate(() => window.__csp || [])); } catch (e) {} };
   const cdp = await p.createCDPSession();
   await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dl });
   const linhas = () => p.$$eval('main tbody tr', t => t.length);
-  const vai = async rota => { await p.goto(URL + '#' + rota, { waitUntil: 'networkidle0' }); await espera(300); };
+  const vai = async rota => { await coletaCsp(); await p.goto(URL + '#' + rota, { waitUntil: 'networkidle0' }); await espera(300); };
 
   try {
     console.log('Computador (1366 px)');
@@ -145,6 +149,8 @@ async function aguardaArquivo(dir, filtro, ms = 8000) {
     console.log('Geral');
     confere('nenhum erro de JavaScript', erros.length === 0, erros.slice(0, 3).join(' | '));
     confere('nenhum acesso a sites externos', externas.length === 0, externas.slice(0, 3).join(' | '));
+    await coletaCsp();
+    confere('política de segurança (CSP) ativa e sem bloqueios', (await p.$('meta[http-equiv="Content-Security-Policy"]')) !== null && bloqueios.length === 0, bloqueios.slice(0, 3).join(' | '));
   } catch (e) {
     falhas++; console.log('  ✗ teste interrompido: ' + e.message);
   } finally {

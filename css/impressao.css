@@ -1,0 +1,36 @@
+/* Impressão (Ctrl+P): imprime só o conteúdo da tela, em fundo branco, sem menu, busca nem botões. */
+@page { size: A4; margin: 14mm 12mm; }
+
+:root { color-scheme: light !important; }
+html, body { background: #fff !important; color: #0b2038 !important; font-size: 12px; }
+
+/* esconde tudo o que é navegação ou ação */
+.side, .top, .banner, .pular, .toast, #modal, #notif, #buscaRes, #login,
+.btn, .acts, .tools, .chips, .fdat, .lote, .voltar, .back, .atalhos, .lk, .lk2,
+td.cx, th.cx, .up, details.hist summary, .legal, noscript { display: none !important; }
+
+.app { display: block !important; min-height: 0 !important; }
+main { max-width: none !important; padding: 0 !important; }
+
+/* cabeçalho de impressão com a marca */
+main::before {
+  content: "Algoritmo Verde · Gestão ambiental";
+  display: block; font: 600 11px Sora, Inter, sans-serif; color: #027716;
+  border-bottom: 2px solid #6ac701; padding-bottom: 4px; margin-bottom: 12px;
+}
+
+.card, .kpi { background: #fff !important; border: 1px solid #c9d6e3 !important; box-shadow: none !important; break-inside: avoid; }
+.grid, .kpis { gap: 8px !important; }
+.head { margin-bottom: 10px !important; }
+.head h1 { font-size: 20px !important; }
+h1, h2, h3 { color: #01274d !important; }
+
+table { font-size: 11px; }
+thead { display: table-header-group; }   /* repete o cabeçalho da tabela em cada página */
+tr, .li, dl.kv div { break-inside: avoid; }
+th, td { padding: 5px 6px !important; border-color: #d9e3ec !important; }
+tbody tr:hover, tr.sel { background: none !important; }
+
+.pill { border: 1px solid currentColor; background: none !important; }
+a { color: inherit !important; text-decoration: none !important; }
+svg.mapa { max-height: 140mm !important; }

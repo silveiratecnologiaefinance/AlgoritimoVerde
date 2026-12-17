@@ -1,12 +1,14 @@
 /* Service worker do Algoritmo Verde: permite abrir a plataforma sem internet.
    Estratégia "rede primeiro": sempre busca a versão nova; se estiver offline, usa a cópia guardada.
    Ao publicar uma versão nova, troque o número em VERSAO para limpar o cache antigo. */
-const VERSAO = 'av-v0.6';
+const VERSAO = 'av-v0.7';
 const ESSENCIAIS = [
   './', 'index.html', 'privacidade.html', 'termos.html',
-  'css/estilo.css', 'css/fontes.css', 'js/app.js', 'js/tabela-celular.js',
+  'css/estilo.css', 'css/fontes.css', 'css/impressao.css', 'js/tabela-celular.js',
+  'js/01-base.js', 'js/02-cadastros.js', 'js/03-armazenamento.js', 'js/04-telas.js', 'js/05-formularios.js',
+  'js/06-recursos.js', 'js/07-configuracoes.js', 'js/08-eventos.js', 'js/09-inicializacao.js',
   'fontes/inter-latin.woff2', 'fontes/inter-latin-ext.woff2', 'fontes/sora-latin.woff2', 'fontes/sora-latin-ext.woff2',
-  'logo.png', 'logo-icone.png', 'favicon.png', 'brasil.json', 'manifest.webmanifest',
+  'logo.png', 'logo.webp', 'logo-icone.png', 'logo-icone.webp', 'favicon.png', 'brasil.json', 'manifest.webmanifest',
   'icones/icone-192.png', 'icones/icone-512.png'
 ];
 

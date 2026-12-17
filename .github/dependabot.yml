@@ -1,0 +1,21 @@
+# O GitHub verifica toda semana se há versões novas das ferramentas e abre um pedido de atualização
+# (pull request). Os testes rodam no pedido; se passarem, é só aceitar ("Merge").
+# Obs.: as bibliotecas da pasta vendor/ (jsPDF, SheetJS) são arquivos copiados e não entram aqui.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "ci"

@@ -1,6 +1,6 @@
 # Algoritmo Verde — Inteligência Artificial a Serviço do Meio Ambiente
 
-Protótipo navegável · versão 0.6 · no ar em https://silveiratecnologiaefinance.github.io/AlgoritimoVerde/
+Protótipo navegável · versão 0.7 · no ar em https://silveiratecnologiaefinance.github.io/AlgoritimoVerde/
 
 ## Como abrir no VS Code
 
@@ -20,7 +20,18 @@ preciso ligar um banco de dados (veja "Próximos passos").
 |---|---|
 | `index.html` | Estrutura da página: ícones SVG, ilustração, login, menu, barra superior |
 | `css/estilo.css` | Todo o visual (cores, componentes, telas, ajustes para celular) |
-| `js/app.js` | Toda a lógica: cadastros, telas, regras de prazo, armazenamento, exportação |
+| `js/01-base.js` … `js/09-inicializacao.js` | Toda a lógica, em 9 arquivos carregados em ordem pelo `index.html` (compartilham as mesmas variáveis): |
+| ↳ `01-base.js` | utilidades, estado e consultas |
+| ↳ `02-cadastros.js` | **definição de todos os cadastros e campos (`ENT`)** |
+| ↳ `03-armazenamento.js` | **o único lugar que fala com o banco** (é aqui que entra o Supabase) e o modo demonstração |
+| ↳ `04-telas.js` | menu, alertas, calendário, início, painéis, listas e detalhe |
+| ↳ `05-formularios.js` | formulários, exclusão e dados de exemplo |
+| ↳ `06-recursos.js` | perfis, busca, Excel/PDF, checklist, renovação, lote, mapa, financeiro, avisos |
+| ↳ `07-configuracoes.js` | configurações, backup e atalhos |
+| ↳ `08-eventos.js` | cliques, teclado, digitação e navegação |
+| ↳ `09-inicializacao.js` | login e inicialização |
+| `css/impressao.css` | Layout de impressão (Ctrl+P): só o conteúdo, fundo branco |
+| `logo.webp`, `logo-icone.webp` | Versões leves da logo usadas nas telas (a `logo.png` continua nos PDFs e na prévia de links) |
 | `js/tabela-celular.js` | Transforma as tabelas em cartões no celular |
 | `vendor/` | Bibliotecas guardadas no projeto: SheetJS 0.20.3 (Excel), jsPDF 4.2.1 e AutoTable 5.0.9 (PDF) |
 | `manifest.webmanifest`, `sw.js`, `icones/` | App instalável (PWA) que abre sem internet |
@@ -56,7 +67,7 @@ descartarem a cópia offline antiga.
 | `<template id="paisagem">` | Ilustração de floresta/rio usada no login e no Início |
 | `#login` | Tela de entrada |
 | `.app` / `.side` / `.top` | Estrutura: menu lateral, barra superior, área principal |
-| `const ENT = {...}` (em `js/app.js`) | **Definição de todos os cadastros e campos.** Para adicionar ou alterar campos, edite aqui — os formulários e as telas de detalhe são gerados automaticamente |
+| `const ENT = {...}` (em `js/02-cadastros.js`) | **Definição de todos os cadastros e campos.** Para adicionar ou alterar campos, edite aqui — os formulários e as telas de detalhe são gerados automaticamente |
 | `const COLS = {...}` | Colunas, filtros e busca das listagens |
 | `stLic`, `stCond`, `stCon`, `stPg` | Regras de situação (vigente, vencida, etc.) e prazos de alerta |
 | `alertas()` / `eventos()` | Notificações e calendário |
@@ -95,10 +106,21 @@ npm install
 npm test
 ```
 
-Abre o site num Chrome sem janela e confere 27 itens: login, dados de exemplo, persistência da demonstração,
+Abre o site num Chrome sem janela e confere 28 itens, incluindo a política de segurança (CSP): login, dados de exemplo, persistência da demonstração,
 Excel, PDFs, backup (exportar, apagar, importar e recusar arquivo inválido), teclado nas janelas, páginas legais,
 modo offline, celular sem rolagem lateral, nenhum erro de JavaScript e nenhum acesso a sites externos.
 No GitHub, os mesmos testes rodam a cada `git push` (aba **Actions**); se algo quebrar, aparece um ✗ vermelho no commit.
+
+## Novidades da versão 0.7
+
+- **Código dividido em 9 arquivos** por assunto (veja a tabela acima). Nenhuma lógica mudou; os testes confirmam.
+- **Política de segurança (CSP)** nas três páginas: o navegador só executa scripts do próprio site, então código injetado
+  num cadastro não roda. O Supabase já está liberado. Para usar outro serviço externo, inclua o endereço na tag
+  `Content-Security-Policy` do `<head>`.
+- **Versão para impressão** (`css/impressao.css`).
+- **Auditoria Lighthouse**: Acessibilidade, Boas práticas e SEO com nota 100 no celular e no computador; Desempenho 100 no
+  computador e 88 no celular (era 77). A logo da tela passou de 390 KB para 97 KB (WebP).
+- **Dependabot** (`.github/dependabot.yml`): o GitHub propõe atualizações das ferramentas toda segunda-feira.
 
 ## Novidades da versão 0.6
 

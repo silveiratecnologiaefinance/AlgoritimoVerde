@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Segurança: só roda scripts do próprio site (bloqueia código injetado). Supabase já liberado em connect-src. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Algoritmo Verde — Gestão ambiental com inteligência</title>
 <meta name="description" content="Plataforma de gestão ambiental: licenças e condicionantes com alertas de prazo, PGRS, contratos, pagamentos, documentos e pareceres de órgão público em um só lugar.">
@@ -24,7 +26,8 @@
 <link rel="preload" href="fontes/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fontes.css">
 <link rel="stylesheet" href="css/estilo.css">
-<script src="js/tabela-celular.js"></script>
+<link rel="stylesheet" href="css/impressao.css" media="print">
+<script src="js/tabela-celular.js" defer></script>
 </head>
 <body>
 <a class="pular" href="#main">Pular para o conteúdo</a>
@@ -104,7 +107,7 @@
 <div id="login" hidden>
   <div class="art"><p>Licenças, prazos e documentos ambientais sob controle.</p></div>
   <div class="box">
-    <img class="logoG" src="logo.png" width="1000" height="421" alt="Algoritmo Verde – Inteligência Artificial a Serviço do Meio Ambiente">
+    <img class="logoG" src="logo.webp" width="1000" height="421" fetchpriority="high" alt="Algoritmo Verde – Inteligência Artificial a Serviço do Meio Ambiente">
     <h1>Entrar na plataforma</h1>
     <div class="who" id="loginWho">Identificando sua conta…</div>
     <button class="btn pri big" id="btnEntrar" type="button">Entrar na plataforma <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -116,17 +119,17 @@
 <!-- ======================== SHELL ======================== -->
 <div class="app" id="app" hidden>
   <aside class="side" id="side" aria-label="Menu principal">
-    <a class="marca" href="#inicio" data-r="inicio" aria-label="Algoritmo Verde – Início"><img src="logo.png" width="1000" height="421" alt="Algoritmo Verde"></a>
+    <a class="marca" href="#inicio" data-r="inicio" aria-label="Algoritmo Verde – Início"><img src="logo.webp" width="1000" height="421" alt="Algoritmo Verde"></a>
     <a class="nav" href="#inicio" data-r="inicio"><svg aria-hidden="true"><use href="#i-home"/></svg>Início</a>
     <h4>Ambientes</h4>
     <div id="menu"></div>
-    <div class="foot">Algoritmo Verde · versão 0.6</div>
+    <div class="foot">Algoritmo Verde · versão 0.7</div>
     <p class="legal"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></p>
   </aside>
   <div>
     <header class="top">
       <button class="ib" id="menuBtn" type="button" aria-label="Abrir menu" aria-controls="side" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
-      <img class="mini-logo" src="logo-icone.png" width="40" height="40" alt=""><div class="crumb" id="crumb"></div>
+      <img class="mini-logo" src="logo-icone.webp" width="40" height="40" alt=""><div class="crumb" id="crumb"></div>
       <div class="busca"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="busca" type="search" placeholder="Buscar cliente, licença, CNPJ, protocolo…  ( / )" autocomplete="off" aria-label="Buscar em toda a plataforma"><div id="buscaRes" hidden></div></div>
       <button class="ib" id="bell" type="button" aria-label="Notificações" title="Notificações e prazos"><svg aria-hidden="true"><use href="#i-bell"/></svg><span class="dot" id="bellN" hidden></span></button>
       <div class="me"><div class="av" id="meAv">?</div><div><b id="meNome">Usuário</b><small id="mePapel">—</small></div></div>
@@ -142,6 +145,14 @@
 <!-- Modal -->
 <div id="modal" hidden></div>
 
-<script src="js/app.js"></script>
+<script src="js/01-base.js"></script>
+<script src="js/02-cadastros.js"></script>
+<script src="js/03-armazenamento.js"></script>
+<script src="js/04-telas.js"></script>
+<script src="js/05-formularios.js"></script>
+<script src="js/06-recursos.js"></script>
+<script src="js/07-configuracoes.js"></script>
+<script src="js/08-eventos.js"></script>
+<script src="js/09-inicializacao.js"></script>
 </body>
 </html>
