@@ -108,10 +108,12 @@
   <div class="art"><p>Licenças, prazos e documentos ambientais sob controle.</p></div>
   <div class="box">
     <img class="logoG" src="logo.webp" width="1000" height="421" fetchpriority="high" alt="Algoritmo Verde – Inteligência Artificial a Serviço do Meio Ambiente">
-    <h1>Entrar na plataforma</h1>
-    <div class="who" id="loginWho">Identificando sua conta…</div>
-    <button class="btn pri big" id="btnEntrar" type="button">Entrar na plataforma <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-    <p class="note" id="loginNota">O acesso usa sua conta Claude. Quem pode abrir a plataforma e quem pode editar os dados é definido no menu de compartilhamento desta página.</p>
+    <h1 id="loginTit">Entrar na plataforma</h1>
+    <div class="who" id="loginWho" hidden>Identificando sua conta…</div>
+    <button class="btn pri big" id="btnEntrar" type="button" hidden>Entrar na plataforma <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    <div id="loginCorpo"></div>
+    <button class="btn big" id="btnDemo" type="button" hidden>Experimentar a demonstração</button>
+    <p class="note" id="loginNota"></p>
     <p class="legal">Ao entrar, você concorda com os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a>.</p>
   </div>
 </div>
@@ -123,7 +125,7 @@
     <a class="nav" href="#inicio" data-r="inicio"><svg aria-hidden="true"><use href="#i-home"/></svg>Início</a>
     <h4>Ambientes</h4>
     <div id="menu"></div>
-    <div class="foot">Algoritmo Verde · versão 0.7</div>
+    <div class="foot">Algoritmo Verde · versão 0.8</div>
     <p class="legal"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></p>
   </aside>
   <div>
@@ -145,9 +147,12 @@
 <!-- Modal -->
 <div id="modal" hidden></div>
 
+<script src="vendor/supabase.js"></script>
+<script src="js/00-config.js"></script>
 <script src="js/01-base.js"></script>
 <script src="js/02-cadastros.js"></script>
 <script src="js/03-armazenamento.js"></script>
+<script src="js/03-supabase.js"></script>
 <script src="js/04-telas.js"></script>
 <script src="js/05-formularios.js"></script>
 <script src="js/06-recursos.js"></script>

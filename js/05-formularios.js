@@ -24,7 +24,7 @@ function abrirForm(ent,id,preset={},ctx=null){
   if(!E.virtual&&(ent==='empreendimentos'||ent==='licencas'||ent==='pgrs')&&!(ent==='empreendimentos'?S.data.clientes:S.data.empreendimentos).length){toast(ent==='empreendimentos'?'Cadastre um cliente antes.':'Cadastre um empreendimento antes.');return}
   if(ent==='org_pareceres'&&!id&&!preset.numero)preset={...preset,numero:proxParecer()};
   const v={...(r||{}),...(id?{}:preset)};
-  S.form={ent,id,files:{},ctx,extra:id?{}:preset};
+  S.form={ent,id,nid:id?null:novoId(ent),files:{},ctx,extra:id?{}:preset};
   let html='',sec=null,aberto=false;
   for(const f of E.campos){if(f.sec!==undefined&&f.sec!==sec){if(aberto)html+='</fieldset>';sec=f.sec;html+=`<fieldset><legend>${h(sec)}</legend>`;aberto=true}else if(!aberto){html+='<fieldset>';aberto=true}
     html+=campoHTML(f,v[f.k])}
@@ -73,7 +73,7 @@ async function enviarForm(){
     const atual=id?semId(by(ent,id)||{}):{...extra,criado:Date.now()};
     const novoReg={...atual,...o};
     if(o.doc&&ent==='clientes')novoReg.doc=mask('doc',o.doc);
-    const nid=id||novoId(ent);
+    const nid=id||S.form.nid||novoId(ent);
     if(ctx&&ctx.renovar)novoReg.anterior=ctx.renovar;
     await salvar(ent,nid,novoReg);
     if(ctx&&ctx.renovar){const ant=by('licencas',ctx.renovar);for(const c of S.data.condicionantes.filter(c=>c.licId===ctx.renovar)){const n=semId(c);delete n.hist;await salvar('condicionantes',novoId('condicionantes'),{...n,licId:nid,situacao:'Pendente',prazo:'',historico:[],comprovante:[],criado:Date.now()})}if(ant)await salvar('licencas',ant.id,{...semId(ant),situacaoManual:'Renovada',renovadaPor:nid});registrar('criou','licencas',`Renovação de ${ant?rotLic(ant):''}`)}
@@ -83,7 +83,7 @@ async function enviarForm(){
     if(ctx&&ctx.renovar){S.detalhe={ent:'licencas',id:nid};render();scrollTo(0,0);return}
     if(!id&&['clientes','empreendimentos','licencas','pgrs','tecnicos','projetos','org_analises','org_tecnicos'].includes(ent)&&!S.detalhe){S.detalhe={ent,id:nid};render();scrollTo(0,0)}
   }catch(e){btn.disabled=false;btn.textContent='Salvar';$('#frmErr').textContent=msgErro(e)}}
-function msgErro(e){const c=e&&e.code;return c==='quota_exceeded'?'O limite de armazenamento do banco foi atingido. Exclua registros antigos para continuar.':c==='invalid_argument'?'Você não tem permissão para gravar dados nesta página, ou o registro é grande demais.':'Não foi possível salvar agora. Tente novamente.'}
+function msgErro(e){const c=e&&e.code;if(c==='conflito')return'Outra pessoa alterou este registro enquanto você editava. A versão dela já está na tela: confira e faça a sua alteração de novo.';return c==='quota_exceeded'?'O limite de armazenamento do banco foi atingido. Exclua registros antigos para continuar.':c==='invalid_argument'?'Você não tem permissão para gravar dados nesta página, ou o registro é grande demais.':'Não foi possível salvar agora. Tente novamente.'}
 function erroEscrita(e){toast(msgErro(e))}
 
 async function enviarArquivos(k,lista){
@@ -95,6 +95,7 @@ function atualizaFiles(k){const el=document.getElementById('f_'+k);if(el)el.inne
 
 /* ========================= exclusão ========================= */
 function excluir(ent,id){const r=by(ent,id);if(!r)return;const E=ENT[ent];
+  if(!podeApagar(ent,id)){toast('Seu perfil só exclui registros que você mesmo cadastrou.');return}
   if(ent==='clientes'){const n=S.data.empreendimentos.filter(e=>e.clienteId===id).length+S.data.contratos.filter(c=>c.clienteId===id).length+S.data.projetos.filter(p=>p.clienteId===id).length+S.data.financeiro.filter(f=>f.clienteId===id).length;if(n){toast(`Este cliente tem ${n} registro(s) vinculados (empreendimentos, contratos, projetos ou lançamentos). Exclua-os primeiro.`);return}}
   if(ent==='org_analises'){const n=S.data.org_pareceres.filter(p=>p.analiseId===id).length;if(n){toast(`Esta análise tem ${n} parecer(es) vinculado(s). Exclua-os primeiro.`);return}}
   if(ent==='empreendimentos'){const n=S.data.licencas.filter(l=>l.empId===id).length+S.data.pgrs.filter(p=>p.empId===id).length;if(n){toast(`Este empreendimento tem ${n} licença(s)/PGRS vinculados. Exclua-os primeiro.`);return}}

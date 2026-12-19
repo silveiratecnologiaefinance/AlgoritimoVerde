@@ -11,9 +11,13 @@ const slugArq=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').repla
 /* ---------- perfis de acesso ---------- */
 const PAPEIS={'Administrador':'Acesso total, inclusive Configurações e perfis','Equipe':'Cadastra e edita tudo, sem acesso às Configurações','Técnico':'Vê apenas os próprios projetos, licenças e empreendimentos; sem financeiro','Consulta':'Somente leitura'};
 function papel(){if(S.demo)return'Administrador';const p=S.perfis[S.uid];if(p&&PAPEIS[p.papel])return p.papel;return S.isAdmin?'Administrador':'Equipe'}
+/* mesma regra do banco (pode_apagar): Técnico só exclui o que ele mesmo criou */
+function podeApagar(ent,id){if(!S.canWrite)return false;if(papel()!=='Técnico'||!S.org)return true;return S.criador[chaveReg(ent,id)]===S.uid}
 function aplicaPapel(){S.canWrite=S.baseWrite&&papel()!=='Consulta';atualizaUsuario();agenda()}
-function visivel(ent,r){if(!r||papel()!=='Técnico')return true;const t=S.perfis[S.uid]?.tecnicoId;if(!t)return true;
-  if(ent==='financeiro')return false;
+const ENT_RESTRITA=['financeiro','licencas','projetos','empreendimentos','pgrs','contratos','condicionantes'];
+/* mesma regra do banco (pode_ver): Técnico nunca vê o financeiro; sem vínculo, não vê os cadastros restritos */
+function visivel(ent,r){if(!r||papel()!=='Técnico')return true;const t=S.perfis[S.uid]?.tecnicoId;
+  if(ent==='financeiro')return false;if(!t)return!ENT_RESTRITA.includes(ent);
   if(ent==='licencas'||ent==='projetos')return r.tecnicoId===t;
   if(ent==='empreendimentos')return r.rtPrincipal===t||(r.rtAux||[]).includes(t);
   if(ent==='pgrs'||ent==='contratos')return r.responsavel===t;

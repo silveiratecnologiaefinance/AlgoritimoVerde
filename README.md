@@ -20,24 +20,27 @@ preciso ligar um banco de dados (veja "Próximos passos").
 |---|---|
 | `index.html` | Estrutura da página: ícones SVG, ilustração, login, menu, barra superior |
 | `css/estilo.css` | Todo o visual (cores, componentes, telas, ajustes para celular) |
-| `js/01-base.js` … `js/09-inicializacao.js` | Toda a lógica, em 9 arquivos carregados em ordem pelo `index.html` (compartilham as mesmas variáveis): |
+| `js/00-config.js` | **Endereço e chave pública do Supabase** (nunca a chave secreta). Apague os valores para usar só a demonstração |
+| `js/01-base.js` … `js/09-inicializacao.js` | Toda a lógica, em 10 arquivos carregados em ordem pelo `index.html` (compartilham as mesmas variáveis): |
 | ↳ `01-base.js` | utilidades, estado e consultas |
 | ↳ `02-cadastros.js` | **definição de todos os cadastros e campos (`ENT`)** |
-| ↳ `03-armazenamento.js` | **o único lugar que fala com o banco** (é aqui que entra o Supabase) e o modo demonstração |
+| ↳ `03-armazenamento.js` | decide onde gravar (Supabase, Claude ou demonstração neste navegador) |
+| ↳ `03-supabase.js` | **login (e-mail e Google), cadastro de conta, organizações, convites, dados, tempo real e anexos no Supabase** |
 | ↳ `04-telas.js` | menu, alertas, calendário, início, painéis, listas e detalhe |
 | ↳ `05-formularios.js` | formulários, exclusão e dados de exemplo |
 | ↳ `06-recursos.js` | perfis, busca, Excel/PDF, checklist, renovação, lote, mapa, financeiro, avisos |
 | ↳ `07-configuracoes.js` | configurações, backup e atalhos |
 | ↳ `08-eventos.js` | cliques, teclado, digitação e navegação |
-| ↳ `09-inicializacao.js` | login e inicialização |
+| ↳ `09-inicializacao.js` | escolhe o modo (Supabase, Claude ou demonstração) e inicia |
 | `css/impressao.css` | Layout de impressão (Ctrl+P): só o conteúdo, fundo branco |
 | `logo.webp`, `logo-icone.webp` | Versões leves da logo usadas nas telas (a `logo.png` continua nos PDFs e na prévia de links) |
 | `js/tabela-celular.js` | Transforma as tabelas em cartões no celular |
-| `vendor/` | Bibliotecas guardadas no projeto: SheetJS 0.20.3 (Excel), jsPDF 4.2.1 e AutoTable 5.0.9 (PDF) |
+| `vendor/` | Bibliotecas guardadas no projeto: SheetJS 0.20.3 (Excel), jsPDF 4.2.1 e AutoTable 5.0.9 (PDF), supabase-js 2.120.1 |
 | `manifest.webmanifest`, `sw.js`, `icones/` | App instalável (PWA) que abre sem internet |
 | `css/fontes.css`, `fontes/` | Fontes Inter e Sora servidas pelo próprio site (sem Google Fonts) |
 | `privacidade.html`, `termos.html` | Política de privacidade (LGPD) e Termos de uso — **rascunhos: preencher os campos `[PREENCHER]` e revisar com advogado** |
-| `tests/`, `package.json`, `.github/workflows/testes.yml` | Testes automáticos no navegador (rodam a cada envio ao GitHub) |
+| `supabase/migrations/` | **Banco de dados**: tabelas, regras de segurança (RLS), tempo real e pasta de anexos. Colar no SQL Editor do Supabase |
+| `tests/`, `package.json`, `.github/workflows/testes.yml` | Testes automáticos no navegador e das regras do banco (rodam a cada envio ao GitHub) |
 | `logo.png`, `logo-icone.png`, `favicon.png` | Imagens da marca |
 | `brasil.json` | Contorno dos estados para o mapa |
 
@@ -104,12 +107,23 @@ O menu é gerado a partir da constante `MENU`; para incluir um item basta acresc
 ```
 npm install
 npm test
+npm run test:banco
 ```
 
-Abre o site num Chrome sem janela e confere 28 itens, incluindo a política de segurança (CSP): login, dados de exemplo, persistência da demonstração,
+`npm test` abre o site num Chrome sem janela e confere 53 itens (login, cadastro de conta em 2 passos, entrada com Supabase simulado, convites, além de, incluindo a política de segurança (CSP): login, dados de exemplo, persistência da demonstração,
 Excel, PDFs, backup (exportar, apagar, importar e recusar arquivo inválido), teclado nas janelas, páginas legais,
 modo offline, celular sem rolagem lateral, nenhum erro de JavaScript e nenhum acesso a sites externos.
 No GitHub, os mesmos testes rodam a cada `git push` (aba **Actions**); se algo quebrar, aparece um ✗ vermelho no commit.
+
+## Novidades da versão 0.8
+
+- **Login de verdade com Supabase:** entrar com e-mail e senha ou com **Google (Gmail)**, "Esqueci minha senha" e confirmação de e-mail.
+- **Criar conta em 2 passos:** dados de acesso e **perfil profissional** (telefone, CPF opcional, atuação, formação, conselho e registro, empresa/órgão), com aceite dos termos. Quem entra pelo Google completa o mesmo cadastro.
+- **Organizações:** quem cria vira Administrador e ganha o próprio cadastro de técnico; **convites por e-mail** com perfil; remover pessoas; trocar de organização.
+- **Dados online e em tempo real:** o que alguém da equipe grava aparece na hora para os outros; anexos em pasta privada.
+- **Segurança reforçada (auditoria de 18/12):** o banco preenche autor e data, edições simultâneas avisam em vez de sobrescrever, Técnico não vê o financeiro e só exclui o que criou, anexos só abrem para quem pode ver o registro.
+- **LGPD:** excluir a própria conta e excluir a organização direto nas Configurações.
+- A demonstração continua disponível pelo botão **Experimentar a demonstração**.
 
 ## Novidades da versão 0.7
 
@@ -175,7 +189,19 @@ entrega; pagamentos a receber 3 dias antes do vencimento.
 
 ## Organização dos dados
 
-Cada ambiente tem seu próprio espaço, sem mistura:
+**No Supabase** (`supabase/migrations/20261218000000_inicial.sql`): `organizacoes`, `membros` (perfil e técnico vinculado),
+`convites` (por e-mail), `registros` (todos os cadastros: `ent` = tipo, `dados` = campos), `atividades` e `config`.
+Cada pessoa só enxerga as organizações de que é membro, e o perfil Técnico só vê os seus clientes e licenças — regras
+conferidas pelo próprio banco (RLS), não só pelas telas. Anexos ficam na pasta privada `anexos/<organização>/`.
+`npm run test:banco` aplica **todas** as migrations num PostgreSQL embutido, imitando as permissões padrão do Supabase, e confere 73 regras,
+inclusive cada ataque da auditoria (`supabase/auditoria/`). Para conferir o banco real: rode `supabase/auditoria/inventario.sql` no SQL Editor (só leitura).
+
+**Migrations** (colar no SQL Editor, em ordem; podem rodar de novo sem perder dados):
+1. `20261218000000_inicial.sql` — tabelas, regras, tempo real e anexos
+2. `20261219000000_seguranca.sql` — permissões só nas colunas usadas, autor/data pelo banco, Técnico sem financeiro e só exclui o que criou,
+   anexos na pasta do registro (`org/tipo/código/arquivo`), tipos de arquivo permitidos, convites que vencem em 14 dias, excluir organização e conta (LGPD)
+
+**No modo Claude/demonstração**, cada ambiente tem seu próprio espaço, sem mistura:
 
 - `amb/lic/<cadastro>` — Licenciamento Ambiental (clientes, empreendimentos, tecnicos, projetos, licencas, condicionantes, pgrs, residuos, movimentacoes, contratos, documentos, financeiro, atividades)
 - `amb/org/<cadastro>` — Órgão Público (tecnicos, gestao, analises, pareceres, atividades)
@@ -186,7 +212,7 @@ Anexos são guardados como `{ id, nome, tipo, tam }` dentro do registro.
 
 ## Próximos passos sugeridos
 
-1. **Banco de dados e login próprios.** Hoje o protótipo usa o banco, os arquivos e o login da hospedagem no Claude (`window.claude.use("db" | "assets" | "user")`). Para hospedar por conta própria, troque apenas as funções `salvar`, `apagar`, `novoId`, `registrar`, o upload em `enviarArquivos` e o bloco de inicialização por um serviço como **Supabase** (PostgreSQL + autenticação + armazenamento de arquivos) ou **Firebase**.
+1. **E-mail próprio (SMTP) no Supabase** para os e-mails de confirmação e senha saírem com o domínio da empresa e sem o limite do plano grátis.
 2. **Separar em arquivos/projeto** (ex.: Vite + React ou Next.js) quando o sistema crescer.
 3. **Módulos de Órgão Público e Empresa Privada** — aguardando especificação.
 4. **Perfis de acesso** (administrador, técnico, cliente) e permissões por ambiente.

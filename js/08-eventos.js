@@ -14,6 +14,17 @@ document.addEventListener('click',e=>{
   if($('#app').classList.contains('open')&&!e.target.closest('#side,#menuBtn')){$('#app').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false')}
   if(!t)return;const d=t.dataset;
   if(t.id==='btnEntrar'){entrar();return}
+  if(t.id==='btnDemo'){try{sessionStorage.setItem('av_in','demo')}catch(x){}iniciaDemo();entrar();return}
+  if(d.lg){telaLogin(d.lg,null,1);return}
+  if(t.id==='lgSair'){sair();return}
+  if(t.id==='lgGoogle'){entrarGoogle();return}
+  if(d.org){if(S.org){try{localStorage.setItem('av_org',d.org)}catch(x){}location.reload()}else abreOrg(d.org);return}
+  if(t.id==='outraOrg'){try{sessionStorage.setItem('av_escolher','1')}catch(x){}location.reload();return}
+  if(d.anexo){e.preventDefault();abrirAnexo(d.anexo);return}
+  if(d.cvdel){cancelarConvite(d.cvdel);return}
+  if(d.rmembro){removerMembro(d.rmembro);return}
+  if(t.id==='excluirOrg'){excluirOrganizacao();return}
+  if(t.id==='excluirConta'){excluirConta();return}
   if(t.id==='wiz'||t.id==='wiz2'){abrirForm('clientes',null,{tipo:'Pessoa Jurídica'},{wiz:1});return}
   if(t.id==='cfgSalvar'){salvarCfg();return}
   if(t.id==='bkpExp'){exportarBackup();return}
@@ -28,7 +39,7 @@ document.addEventListener('click',e=>{
   if(d.aviso){S.ui.avisoSel=+d.aviso;render();return}
   if(d.mapa){S.ui.mapa=d.mapa;render();return}
   if(d.adduser){S.extraUsers.push(d.adduser);S.nomes[d.adduser]=d.nome||S.nomes[d.adduser]||'';render();return}
-  if(t.id==='sair'){try{sessionStorage.removeItem('av_in')}catch(x){}S.entrou=false;mostraLogin();return}
+  if(t.id==='sair'){if(window.claude&&window.claude.use){try{sessionStorage.removeItem('av_in')}catch(x){}S.entrou=false;mostraLogin()}else sair();return}
   if(d.g){S.abertos.has(d.g)?S.abertos.delete(d.g):S.abertos.add(d.g);renderMenu();return}
   if(t.id==='menuBtn'){const ab=$('#app').classList.toggle('open');t.setAttribute('aria-expanded',ab);if(ab){const a=$('#side a.nav');a&&a.focus()}return}
   if(t.id==='bell'){const n=$('#notif');n.hidden=!n.hidden;if(!n.hidden)renderNotif();return}
@@ -76,5 +87,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='bkpArq'&&t.fi
   if(t.dataset.perfiltec)salvarPerfil(t.dataset.perfiltec,{tecnicoId:t.value});
   if(t.id==='f_prazo')t.dataset.auto='0';
   if(t.id==='f_entrada'||t.id==='f_tipoProjeto')calcPrazoAnalise()});
-document.addEventListener('submit',e=>{if(e.target.id==='frm'){e.preventDefault();enviarForm()}});
+document.addEventListener('submit',e=>{const id=e.target.id;
+  if(id==='frm'){e.preventDefault();enviarForm()}
+  else if(id==='formLogin'){e.preventDefault();enviarLogin()}
+  else if(id==='formOrg'){e.preventDefault();criarOrg()}
+  else if(id==='formConvite'){e.preventDefault();convidar()}});
 addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(ROTAS[r]){abreGrupos(r);S.rota=r;if(S.detalhe&&rotaDe(S.detalhe.ent,by(S.detalhe.ent,S.detalhe.id))!==r)S.detalhe=null;render();scrollTo(0,0);$('#main').focus({preventScroll:true})}});

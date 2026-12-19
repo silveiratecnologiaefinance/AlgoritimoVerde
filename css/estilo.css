@@ -233,3 +233,56 @@ main:focus{outline:none}
 #login .legal{color:#55677c}
 .card h2>svg{width:20px;height:20px;flex:none;color:var(--leaf)}
 #login .note{color:#55677c}
+
+/* ---------- Login por e-mail, organização e equipe (v0.8) ---------- */
+#loginCorpo{display:grid;gap:14px}
+#loginCorpo:empty{display:none}
+.flogin{display:grid;gap:12px;max-width:420px}
+#login .fld>span{color:#0b2038}
+#login .fld input{background:#fff;color:#0b2038;border-color:#b9c8d6}
+#login .fld input:focus{outline:2px solid #2e7d4f;outline-offset:1px}
+#login .lmsg{margin:0;font-size:14px;color:#b3261e;min-height:0}
+#login .lmsg:empty{display:none}
+#login .lmsg.ok{color:#1e6b3d;background:#eaf6ee;border:1px solid #bfe0ca;border-radius:10px;padding:10px 12px}
+#login .lalt{display:flex;flex-wrap:wrap;gap:6px 18px}
+.lnk{background:none;border:0;padding:4px 0;color:#1d5fa8;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lnk:hover{color:#0f4a8a}
+#login .lsub{margin:0;color:#55677c}
+#login .list{display:grid;gap:8px;max-width:420px}
+#login .li{background:#f2f6f9;border:1px solid #d9e3ec;color:#0b2038;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;cursor:pointer}
+#login .li small{display:block;color:#55677c}
+#login .li svg{width:18px;height:18px;flex:none}
+#login #btnDemo{max-width:420px;justify-self:start;background:#fff;color:#01274d;border:1px solid #b9c8d6}
+#login #btnDemo.pri{background:linear-gradient(135deg,#5dbb0b,#0d8a2a);color:#fff;border-color:transparent}
+.convite{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end;max-width:720px}
+#equipe .sub{font-size:14px;margin:18px 0 8px}
+#equipe .li[disabled]{opacity:.75;cursor:default}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){.convite{grid-template-columns:1fr}}
+/* cadastro completo e Google */
+#login .box{overflow-y:auto;justify-content:safe center}
+#login.cadastro{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+.flogin.largo{max-width:640px}
+#login .passo{margin:-8px 0 0;font-size:13px;font-weight:700;letter-spacing:.02em;color:#1e6b3d;text-transform:uppercase}
+#login .fld em{font-style:normal;font-weight:400;color:#6b7c8f}
+#login .fld select{background:#fff;color:#0b2038;border-color:#b9c8d6}
+.lgrupo{border:1px solid #d9e3ec;border-radius:12px;padding:12px 14px 14px;margin:0;display:grid;gap:10px}
+.lgrupo legend{padding:0 6px;font-weight:700;font-size:14px;color:#01274d}
+.lduas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lduas .w2{grid-column:1/-1}
+#login .aceite{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#0b2038}
+#login .aceite input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:#0d8a2a}
+#login .aceite a{color:#1d5fa8}
+.lacoes{display:flex;gap:10px;flex-wrap:wrap}
+#login .ou{display:flex;align-items:center;gap:12px;max-width:420px;color:#6b7c8f;font-size:13px}
+#login .ou::before,#login .ou::after{content:"";flex:1;height:1px;background:#d9e3ec}
+#login .google{max-width:420px;background:#fff;color:#1f2d3d;border:1px solid #b9c8d6;display:flex;align-items:center;justify-content:center;gap:10px}
+#login .google:hover{background:#f6f8fa}
+#login .google svg.g{width:20px;height:20px}
+@media (max-width:900px){#login.cadastro{grid-template-columns:1fr}}
+@media (max-width:560px){.lduas{grid-template-columns:1fr}}
+#login .box{color-scheme:light}
+#login .box .btn:not(.pri){background:#fff;color:#01274d;border-color:#b9c8d6}
+#login.cadastro .logoG{width:min(240px,60%)}
+#login.cadastro #loginNota,#login.so-form #loginNota{display:none}
+@media (max-width:900px){#login .box{overflow:visible}}

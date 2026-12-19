@@ -32,7 +32,9 @@
 
 <h2>3. Quais dados tratamos</h2>
 <ul>
-<li><b>Conta e acesso:</b> nome, e-mail, perfil (Administrador, Equipe, Técnico, Consulta) e registros de entrada.</li>
+<li><b>Conta e acesso:</b> nome, e-mail, senha (guardada de forma cifrada; nem nós temos acesso a ela), perfil (Administrador, Equipe, Técnico, Consulta) e registros de entrada.</li>
+<li><b>Cadastro profissional informado ao criar a conta:</b> telefone/WhatsApp, CPF (opcional), forma de atuação, formação, profissão, especialidade, conselho profissional, número e estado do registro, empresa ou órgão e cargo. Esses dados também preenchem o seu cadastro de técnico na organização que você criar.</li>
+<li><b>Login com Google:</b> se você escolher entrar com a sua conta Google, recebemos do Google apenas o seu nome, e-mail e foto de perfil. Não temos acesso à sua senha do Google nem aos seus e-mails.</li>
 <li><b>Cadastros feitos na plataforma:</b> nome ou razão social, CPF ou CNPJ, inscrição estadual, endereço, telefone, WhatsApp, e-mail, registro profissional (CREA, CRBio etc.) de técnicos, dados de licenças, condicionantes, contratos, pagamentos e documentos anexados.</li>
 <li><b>Histórico de alterações:</b> quem criou ou alterou cada registro e quando, para auditoria e segurança.</li>
 <li><b>Modo demonstração:</b> quando não há conta conectada, os dados ficam guardados <b>apenas no seu navegador</b> (armazenamento local) e não são enviados a nós.</li>
@@ -56,7 +58,8 @@
 <p>Não vendemos dados pessoais. Compartilhamos apenas com fornecedores necessários para o funcionamento da plataforma, que tratam os dados em nosso nome:</p>
 <ul>
 <li><b>Hospedagem do site:</b> GitHub Pages (GitHub, Inc., Estados Unidos).</li>
-<li><b>Banco de dados, login e arquivos:</b> Supabase (Supabase, Inc.), com servidores na região <mark>[PREENCHER: ex.: São Paulo, Brasil]</mark>.</li>
+<li><b>Banco de dados, login e arquivos:</b> Supabase (Supabase, Inc.), com servidores na região de São Paulo, Brasil.</li>
+<li><b>Login com Google</b>, quando você escolhe essa opção: Google LLC.</li>
 <li><b>Envio de e-mails de aviso</b>, quando ativado: <mark>[PREENCHER: fornecedor de e-mail]</mark>.</li>
 <li><b>Autoridades públicas</b>, quando exigido por lei ou ordem judicial.</li>
 </ul>
@@ -64,9 +67,10 @@
 
 <h2>6. Por quanto tempo guardamos</h2>
 <p>Mantemos os dados enquanto a conta da sua organização estiver ativa. Depois do encerramento, eles são excluídos em até <mark>[PREENCHER: ex.: 90 dias]</mark>, exceto quando a lei exigir guardá-los por mais tempo. Antes disso, a organização pode baixar uma cópia completa em <i>Configurações → Backup dos dados</i>.</p>
+<p><b>Exclusão pela própria plataforma:</b> em <i>Configurações → Minha conta</i>, qualquer pessoa pode excluir a própria conta; o acesso termina na hora e os cadastros que ela fez continuam pertencendo à organização. Em <i>Configurações → Excluir a organização</i>, um administrador apaga a organização inteira, com todos os cadastros, anexos, atividades e configurações. Cópias de segurança do provedor de banco de dados podem guardar esses dados por mais alguns dias, até serem substituídas automaticamente.</p>
 
 <h2>7. Segurança</h2>
-<p>Usamos conexão criptografada (HTTPS), controle de acesso por perfil, regras de permissão no banco de dados e histórico de alterações. Nenhum sistema é totalmente imune a falhas. Se ocorrer um incidente de segurança relevante, avisaremos os afetados e a Autoridade Nacional de Proteção de Dados (ANPD), como determina a lei.</p>
+<p>Usamos conexão criptografada (HTTPS), controle de acesso por perfil conferido pelo próprio banco de dados (cada organização só enxerga os seus dados), anexos em pasta privada liberados só para quem pode ver o registro, e histórico de alterações com autor e data registrados pelo servidor. Nenhum sistema é totalmente imune a falhas. Se ocorrer um incidente de segurança relevante, avisaremos os afetados e a Autoridade Nacional de Proteção de Dados (ANPD), como determina a lei.</p>
 
 <h2>8. Seus direitos</h2>
 <p>Pelo art. 18 da LGPD, você pode pedir, a qualquer momento: confirmação de que tratamos seus dados; acesso a eles; correção de dados incompletos ou desatualizados; anonimização, bloqueio ou eliminação de dados desnecessários; portabilidade; informação sobre com quem compartilhamos; e revisão de decisões automatizadas.</p>

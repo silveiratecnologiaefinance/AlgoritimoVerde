@@ -38,7 +38,7 @@ const S={rota:'inicio',detalhe:null,data:{},ui:{},db:null,assets:null,user:null,
 ENTS.forEach(e=>S.data[e]=[]);
 try{S.lidas=new Set(JSON.parse(localStorage.getItem('av_lidas')||'[]'))}catch(e){}
 const col=e=>e.startsWith('org_')?`amb/org/${e.slice(4)}`:`amb/lic/${e}`;
-S.abertos=new Set();S.ativ={lic:[],org:[]};S.cfg={};S.perfis={};S.sel={};S.extraUsers=[];S.baseWrite=true;S.isAdmin=false;S.dl=null;
+S.abertos=new Set();S.ativ={lic:[],org:[]};S.cfg={};S.perfis={};S.sel={};S.extraUsers=[];S.baseWrite=true;S.isAdmin=false;S.dl=null;S.versao={};S.criador={};
 
 /* ========================= consultas ========================= */
 const by=(e,id)=>S.data[e].find(x=>x.id===id);

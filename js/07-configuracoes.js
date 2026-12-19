@@ -1,15 +1,16 @@
 /* Algoritmo Verde · 07-configuracoes.js — Configurações, backup e atalhos.
    Os arquivos js/01 a js/09 são carregados em ordem pelo index.html e compartilham as mesmas variáveis. */
 /* ---------- configurações ---------- */
-function usuariosConhecidos(){return[...new Set([S.uid,...Object.keys(S.perfis),...S.atividades.map(a=>a.quem),...(S.extraUsers||[])].filter(Boolean))]}
-function viewConfig(){if(!(S.isAdmin||S.demo))return`<div class="card empty"><b>Acesso restrito</b>Somente administradores (Editores e o dono da página) alteram as configurações.</div>`;
+function usuariosConhecidos(){if(S.org)return(S.membros||[]).map(m=>m.user_id);return[...new Set([S.uid,...Object.keys(S.perfis),...S.atividades.map(a=>a.quem),...(S.extraUsers||[])].filter(Boolean))]}
+function viewConfig(){if(!(S.isAdmin||S.demo))return`<div class="head"><div><h1>Configurações</h1></div></div><div class="card empty"><b>Acesso restrito</b>Somente administradores alteram as configurações da organização.</div>${cardConta()}`;
   const c=S.cfg||{},U=usuariosConhecidos(),tipos=['Plano de Gerenciamento de Resíduos Sólidos (PGRS)',...TIPOS_PROJ];
   return`<div class="head"><div><h1>Configurações</h1><p>Perfis de acesso, dados do órgão e prazos legais</p></div></div>
   <div class="card"><h2>Perfis de acesso</h2><div class="papeis">${Object.entries(PAPEIS).map(([k,v])=>`<div><b>${h(k)}</b><small>${h(v)}</small></div>`).join('')}</div>
-  <table class="stack" style="margin-top:12px"><thead><tr><th>Usuário</th><th>Perfil</th><th>Técnico vinculado</th></tr></thead><tbody>${U.map(u=>{const p=S.perfis[u]||{};const pa=p.papel||(u===S.uid&&S.isAdmin?'Administrador':'Equipe');
-    return`<tr><td><b>${h(S.nomes[u]||'Usuário')}</b>${u===S.uid?'<small>você</small>':''}</td><td><select data-perfil="${h(u)}" aria-label="Perfil">${Object.keys(PAPEIS).map(k=>`<option${k===pa?' selected':''}>${k}</option>`).join('')}</select></td><td><select data-perfiltec="${h(u)}" aria-label="Técnico vinculado"${pa!=='Técnico'?' disabled':''}><option value="">—</option>${refOpts('tecnicos').map(o=>`<option value="${h(o.v)}"${o.v===p.tecnicoId?' selected':''}>${h(o.l)}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table>
+  <table class="stack" style="margin-top:12px"><thead><tr><th>Usuário</th><th>Perfil</th><th>Técnico vinculado</th>${S.org?'<th><span class="vh">Ações</span></th>':''}</tr></thead><tbody>${U.map(u=>{const p=S.perfis[u]||{};const pa=p.papel||(u===S.uid&&S.isAdmin?'Administrador':'Equipe');
+    return`<tr><td><b>${h(S.nomes[u]||'Usuário')}</b>${u===S.uid?'<small>você</small>':''}${S.org?`<small>${h((S.membros.find(m=>m.user_id===u)||{}).email||'')}</small>`:''}</td><td><select data-perfil="${h(u)}" aria-label="Perfil">${Object.keys(PAPEIS).map(k=>`<option${k===pa?' selected':''}>${k}</option>`).join('')}</select></td><td><select data-perfiltec="${h(u)}" aria-label="Técnico vinculado"${pa!=='Técnico'?' disabled':''}><option value="">—</option>${refOpts('tecnicos').map(o=>`<option value="${h(o.v)}"${o.v===p.tecnicoId?' selected':''}>${h(o.l)}</option>`).join('')}</select></td>${S.org?`<td>${u===S.uid?'':`<button class="btn sm" type="button" data-rmembro="${h(u)}">${ic('x')}Remover</button>`}</td>`:''}</tr>`}).join('')}</tbody></table>
   ${S.user?`<div class="fld" style="margin-top:12px;max-width:420px"><span>Adicionar pessoa da organização</span><input id="addUser" type="search" placeholder="Digite o nome…" autocomplete="off"><div id="addUserRes" class="list"></div></div>`:''}
-  <p class="dica">O perfil controla o que cada pessoa vê e faz nas telas. Quem pode abrir a plataforma e gravar dados continua definido no menu de compartilhamento da página.</p></div>
+  <p class="dica">${S.org?'O perfil controla o que cada pessoa vê e faz. O banco de dados confere as mesmas regras, mesmo fora destas telas.':'O perfil controla o que cada pessoa vê e faz nas telas. Quem pode abrir a plataforma e gravar dados continua definido no menu de compartilhamento da página.'}</p></div>
+  ${cardEquipe()}
   <div class="grid g2 sec"><div class="card"><h2>Dados do órgão (cabeçalho dos pareceres)</h2>
   <label class="fld"><span>Nome do órgão</span><input id="cfg_orgaoNome" value="${h(c.orgaoNome||'')}" placeholder="Ex.: Secretaria Municipal de Meio Ambiente"></label>
   <label class="fld" style="margin-top:10px"><span>Município / UF</span><input id="cfg_orgaoMunicipio" value="${h(c.orgaoMunicipio||'')}" placeholder="Ex.: Uberlândia/MG"></label>
@@ -17,7 +18,7 @@ function viewConfig(){if(!(S.isAdmin||S.demo))return`<div class="card empty"><b>
   <div class="card"><h2>Prazos legais por tipo de análise (dias)</h2><label class="fld"><span>Prazo padrão</span><input id="cfg_prazoPadrao" type="number" min="1" value="${h(c.prazoPadrao||60)}"></label>
   <div class="prazos">${tipos.map(t=>`<label><span>${h(curto(t))}</span><input type="number" min="1" data-prazo="${h(t)}" value="${h((c.prazos||{})[t]||'')}" placeholder="${h(c.prazoPadrao||60)}" aria-label="Prazo para ${h(t)}"></label>`).join('')}</div></div></div>
   <div style="margin-top:16px"><button class="btn pri big" type="button" id="cfgSalvar">${ic('check')}Salvar configurações</button></div>
-  ${cardBackup()}`}
+  ${cardBackup()}${cardConta()}${cardPerigo()}`}
 
 /* ---------- backup: exportar e importar todos os dados (JSON) ---------- */
 function cardBackup(){const n=ENTS.reduce((s,e)=>s+S.data[e].length,0);
@@ -38,14 +39,14 @@ async function lerBackup(file){let o;try{o=JSON.parse(await file.text())}catch(e
   <footer><button class="btn" type="button" data-fechar>${ic('x')}Cancelar</button><button class="btn pri" type="button" id="bkpOk">${ic('check')}Importar</button></footer>`,1);
   $('#bkpOk').onclick=async()=>{const b=$('#bkpOk');b.disabled=true;let ok=0;
     try{for(const[e,r]of regs){b.textContent=`Importando ${ok+1} de ${regs.length}…`;await salvar(e,r.id,semId(r));ok++}
-      if(o.cfg&&typeof o.cfg==='object'&&Object.keys(o.cfg).length&&!Object.keys(S.cfg||{}).length){if(S.db)await S.db.doc('cfg/geral').set(o.cfg);else{S.cfg=o.cfg;guardaDemo()}}
+      if(o.cfg&&typeof o.cfg==='object'&&Object.keys(o.cfg).length&&!Object.keys(S.cfg||{}).length){if(S.db)await S.db.doc('cfg/geral').set(o.cfg);else if(S.org){await sbGravaCfg(o.cfg);S.cfg=o.cfg}else{S.cfg=o.cfg;guardaDemo()}}
       registrar('importou','',`${ok} registros`);fecharModal();toast(`Backup importado: ${ok} registros.`)}
     catch(e){fecharModal();toast(`Importação interrompida depois de ${ok} registros. `+msgErro(e))}}}
 async function salvarCfg(){const o={orgaoNome:$('#cfg_orgaoNome').value.trim(),orgaoMunicipio:$('#cfg_orgaoMunicipio').value.trim(),orgaoCabecalho:$('#cfg_orgaoCabecalho').value.trim(),prazoPadrao:+$('#cfg_prazoPadrao').value||60,prazos:{}};
   document.querySelectorAll('[data-prazo]').forEach(i=>{if(+i.value>0)o.prazos[i.dataset.prazo]=+i.value});
-  try{if(S.db)await S.db.doc('cfg/geral').set(o);else{S.cfg=o;agenda();guardaDemo()}toast('Configurações salvas.')}catch(e){toast(e&&e.code==='invalid_argument'?'Somente administradores podem alterar as configurações.':'Não foi possível salvar agora.')}}
+  try{if(S.db)await S.db.doc('cfg/geral').set(o);else if(S.org){await sbGravaCfg(o);S.cfg=o;agenda()}else{S.cfg=o;agenda();guardaDemo()}toast('Configurações salvas.')}catch(e){toast(e&&e.code==='invalid_argument'?'Somente administradores podem alterar as configurações.':'Não foi possível salvar agora.')}}
 async function salvarPerfil(uid,mud){const o={...(S.perfis[uid]||{papel:'Equipe'}),...mud};if(o.papel!=='Técnico')o.tecnicoId='';
-  try{if(S.db)await S.db.doc('cfg_perfis/'+uid).set(o);else{S.perfis[uid]=o;aplicaPapel();guardaDemo()}toast('Perfil atualizado.')}catch(e){toast(e&&e.code==='invalid_argument'?'Somente administradores podem alterar perfis.':'Não foi possível salvar agora.')}}
+  try{if(S.db)await S.db.doc('cfg_perfis/'+uid).set(o);else if(S.org){await sbGravaPerfil(uid,o);S.perfis[uid]=o;const m=S.membros.find(x=>x.user_id===uid);if(m){m.papel=o.papel;m.tecnico_id=o.tecnicoId||''}S.isAdmin=S.perfis[S.uid]?.papel==='Administrador';aplicaPapel()}else{S.perfis[uid]=o;aplicaPapel();guardaDemo()}toast('Perfil atualizado.')}catch(e){toast(/pelo menos um Administrador/.test(e&&e.message||'')?'A organização precisa de pelo menos um Administrador.':e&&e.code==='invalid_argument'?'Somente administradores podem alterar perfis.':'Não foi possível salvar agora.');render()}}
 let tBuscaUser=0;
 function buscarUsuarios(q){clearTimeout(tBuscaUser);tBuscaUser=setTimeout(async()=>{const box=$('#addUserRes');if(!box||!S.user||!S.user.search)return;
   try{const r=await S.user.search(q);const L=Array.isArray(r)?r:(r&&(r.results||r.hits))||[];
